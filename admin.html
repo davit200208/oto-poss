@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-10 gap-4">
+    <div>
+        <div class="flex items-center gap-3">
+            <h1 class="text-3xl font-black text-gray-950 tracking-tight">ØTO მართვის პანელი</h1>
+            <a href="{{ url_for('admin_logout') }}" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold px-2.5 py-1 rounded-lg transition">
+                🚪 გამოსვლა
+            </a>
+        </div>
+        <p class="text-sm text-gray-500 mt-1">საიტის სრული კონტროლი, გარეკანის ფონები და გაყიდვები</p>
+    </div>
+    <a href="{{ url_for('admin_add_product') }}" class="bg-black hover:bg-gray-800 text-white font-bold px-5 py-3 rounded-xl text-sm transition text-center shadow-sm">
+        + ახალი პროდუქტის დამატება
+    </a>
+</div>
+...
+
+<div class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-sm mb-12">
+    <h2 class="text-xl font-extrabold text-gray-900 mb-4 flex items-center gap-2">🖼️ მთავარი გარეკანის / ფონის შეცვლა</h2>
+    <form action="{{ url_for('admin_update_settings') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">მთავარი სათაური</label>
+            <input type="text" name="hero_title" value="{{ settings.hero_title }}" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-black">
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">ქვესათაური / სლოგანი</label>
+            <input type="text" name="hero_subtitle" value="{{ settings.hero_subtitle }}" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-black">
+        </div>
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">ატვირთე ახალი ფონი (Background)</label>
+            <input type="file" name="hero_bg_file" class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
+        </div>
+        <div class="md:col-span-3 text-right">
+            <button type="submit" class="bg-black hover:bg-gray-800 text-white font-bold px-6 py-3 rounded-xl text-xs transition shadow-sm">
+                გარეკანის განახლება
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="mb-12">
+    <h2 class="text-xl font-extrabold text-gray-900 mb-4 flex items-center gap-2">📦 შემოსული გაყიდვები</h2>
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <th class="p-4">კლიენტი</th>
+                        <th class="p-4">მისამართი / ტელეფონი</th>
+                        <th class="p-4">ნაყიდი ნივთები</th>
+                        <th class="p-4">სტატუსი / თანხა</th>
+                        <th class="p-4 text-right">მოქმედება</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-sm">
+                    {% for order in orders %}
+                    <tr class="hover:bg-gray-50/50 transition">
+                        <td class="p-4">
+                            <span class="font-bold text-gray-950 block">{{ order.first_name }} {{ order.last_name }}</span>
+                            <span class="text-xs text-gray-400 font-mono">პირადი #: {{ order.personal_id }}</span>
+                        </td>
+                        <td class="p-4">
+                            <span class="block text-gray-700 font-semibold">{{ order.phone }}</span>
+                            <span class="block text-xs text-gray-500 truncate max-w-[180px]">{{ order.address }}</span>
+                        </td>
+                        <td class="p-4 text-gray-900 font-medium">{{ order.items_details }}</td>
+                        <td class="p-4">
+                            <span class="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-bold block w-fit mb-1">{{ order.payment_status }}</span>
+                            <span class="font-black text-gray-950 text-base">{{ "%.2f"|format(order.total_price) }} ₾</span>
+                        </td>
+                        <td class="p-4 text-right space-x-2 whitespace-nowrap">
+                            <a href="{{ url_for('admin_print_receipt', order_id=order.id) }}" target="_blank" class="text-blue-600 hover:text-blue-800 font-semibold text-xs">🖨️ ჩეკი</a>
+                            <a href="{{ url_for('admin_edit_order', order_id=order.id) }}" class="text-amber-600 hover:text-amber-800 font-semibold text-xs">ცვლილება</a>
+                            <form action="{{ url_for('admin_delete_order', order_id=order.id) }}" method="POST" onsubmit="return confirm('წავშალო შეკვეთა?');" class="inline">
+                                <button type="submit" class="text-red-500 hover:text-red-700 font-semibold text-xs">წაშლა</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div>
+    <h2 class="text-xl font-extrabold text-gray-900 mb-4 flex items-center gap-2">👕 პროდუქციის მარაგები და კოდები</h2>
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <th class="p-4">ფოტო</th>
+                        <th class="p-4">შტრიხკოდი</th>
+                        <th class="p-4">პროდუქტი</th>
+                        <th class="p-4">ფასი / ზომები</th>
+                        <th class="p-4">მარაგი</th>
+                        <th class="p-4 text-right">მოქმედება</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-sm">
+                    {% for product in products %}
+                    <tr class="hover:bg-gray-50/50 transition">
+                        <td class="p-4 w-16">
+                            <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}" class="w-10 h-10 object-cover rounded-lg border border-gray-100">
+                        </td>
+                        <td class="p-4 font-mono text-xs text-gray-500 font-bold tracking-wider">{{ product.barcode if product.barcode else '-' }}</td>
+                        <td class="p-4 font-bold text-gray-950">{{ product.title }}</td>
+                        <td class="p-4">
+                            <span class="block font-semibold text-gray-900">{{ "%.2f"|format(product.price) }} ₾</span>
+                            <span class="text-xs text-gray-400 font-mono">{{ product.sizes }}</span>
+                        </td>
+                        <td class="p-4 font-bold text-gray-950">{{ product.stock }} ცალი</td>
+                        <td class="p-4 text-right">
+                            <form action="{{ url_for('admin_delete_product', product_id=product.id) }}" method="POST" onsubmit="return confirm('წავშალო პროდუქტი?');" class="inline">
+                                <button type="submit" class="text-red-500 hover:text-red-700 font-semibold text-xs">წაშლა</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

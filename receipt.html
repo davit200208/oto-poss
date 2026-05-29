@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>ჩეკი #{{ order.id }}</title>
+    <style>
+        body { font-family: sans-serif; width: 80mm; margin: 0; padding: 10px; font-size: 12px; line-height: 1.4; color: #000; }
+        .text-center { text-align: center; }
+        .bold { font-weight: bold; }
+        .brand { font-size: 18px; font-weight: 900; margin-bottom: 5px; letter-spacing: 1px; }
+        .divider { border-top: 1px dashed #000; margin: 10px 0; }
+        .flex-justify { display: flex; justify-content: space-between; }
+        .footer { font-size: 10px; margin-top: 15px; text-align: center; }
+    </style>
+</head>
+<!-- გვერდის ჩატვირთვისთანავე ავტომატურად გაიხსნება პრინტერი -->
+<body onload="window.print();">
+
+    <div class="text-center brand bold">ØTO STORE</div>
+    <div class="text-center">ონლაინ მაღაზია / POS</div>
+    <div class="text-center font-mono" style="margin-top: 5px;">ჩეკი N: {{ order.id }}</div>
+    <div class="text-center">თარიღი: {{ order.order_date }}</div>
+    
+    <div class="divider"></div>
+    
+    <div class="bold">მყიდველი:</div>
+    <div>{{ order.first_name }} {{ order.last_name }}</div>
+    <div>ტელ: {{ order.phone }}</div>
+    <div>პირადი #: {{ order.personal_id }}</div>
+    <div style="margin-top: 2px;"><span class="bold">მისამართი:</span> {{ order.address }}</div>
+    
+    <div class="divider"></div>
+    
+    <div class="bold">ნივთები:</div>
+    <div style="margin-bottom: 5px;">{{ order.items_details }}</div>
+    
+    <div class="divider"></div>
+    
+    <div class="flex-justify bold" style="font-size: 14px;">
+        <span>ჯამი:</span>
+        <span>{{ "%.2f"|format(order.total_price) }} ₾</span>
+    </div>
+    <div style="margin-top: 2px;">სტატუსი: {{ order.payment_status }}</div>
+    
+    <div class="divider"></div>
+    
+    <div class="text-center footer">
+        გმადლობთ შენაძენისთვის!<br>www.otostore.ge
+    </div>
+
+</body>
+</html>

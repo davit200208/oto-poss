@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-16 p-8 bg-white border border-gray-100 shadow-sm rounded-2xl">
+    <div class="text-center mb-6">
+        <h1 class="text-2xl font-black text-gray-950 tracking-tight">ØTO შესვლა</h1>
+        <p class="text-xs text-gray-400 mt-1">მართვის პანელზე წვდომისთვის შეიყვანეთ პაროლი</p>
+    </div>
+
+    <!-- შეცდომის შეტყობინება არასწორ პაროლზე -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="bg-red-50 text-red-700 text-xs font-bold p-3 rounded-xl mb-4 text-center">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('admin_login') }}" method="POST" class="space-y-4">
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">ადმინისტრატორის პაროლი</label>
+            <input type="password" name="password" required placeholder="••••••••" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black">
+        </div>
+        
+        <button type="submit" class="w-full bg-black hover:bg-gray-800 text-white font-bold py-3 rounded-xl text-sm transition shadow-sm">
+            სისტემაში შესვლა
+        </button>
+    </form>
+</div>
+{% endblock %}

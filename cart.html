@@ -1,0 +1,77 @@
+={% extends 'base.html' %}
+
+{% block content %}
+<h1 class="text-3xl font-extrabold text-gray-900 mb-8 tracking-tight">თქვენი კალათა</h1>
+
+{% if cart %}
+<form action="{{ url_for('checkout') }}" method="POST">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <div class="lg:col-span-2 space-y-6">
+        <div class="space-y-4">
+            {% for item in cart %}
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg text-gray-950">{{ item.title }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">ზომა: <span class="font-bold text-gray-800">{{ item.size }}</span> | რაოდენობა: {{ item.quantity }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-black text-lg text-gray-900">{{ "%.2f"|format(item.price * item.quantity) }} ₾</p>
+                </div>
+            </div>
+            {% endfor %}
+            <a href="{{ url_for('clear_cart') }}" class="text-sm text-red-500 hover:underline font-semibold block pl-2">🗑️ კალათის გასუფთავება</a>
+        </div>
+
+        <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-gray-950 mb-2">საკონტაქტო ინფორმაცია მიტანისთვის</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-2">სახელი</label>
+                    <input type="text" name="first_name" required class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-black text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-2">გვარი</label>
+                    <input type="text" name="last_name" required class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-black text-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-2">ტელეფონის ნომერი</label>
+                    <input type="tel" name="phone" required placeholder="5________" class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-black text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-2">პირადი ნომერი (11 ნიშნა)</label>
+                    <input type="text" name="personal_id" required minlength="11" maxlength="11" class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-black text-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-2">სრული მისამართი (ქალაქი, ქუჩა, ბინა)</label>
+                <input type="text" name="address" required placeholder="მაგ: თბილისი, ჭავჭავაძის 15, ბინა 4" class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-black text-sm">
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm h-fit">
+        <h2 class="text-xl font-bold text-gray-950 mb-4">შეკვეთის რეზიუმე</h2>
+        <div class="flex justify-between items-center mb-6">
+            <span class="text-gray-600">გადასახდელი თანხა:</span>
+            <span class="text-2xl font-black text-gray-900">{{ "%.2f"|format(total_price) }} ₾</span>
+        </div>
+        
+        <button type="submit" class="w-full bg-black hover:bg-gray-800 text-white font-bold py-4 px-6 rounded-2xl transition text-center shadow-sm">
+            💳 ბარათით გადახდა
+        </button>
+    </div>
+</div>
+</form>
+{% else %}
+<div class="text-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm">
+    <p class="text-xl text-gray-500 font-medium mb-6">თქვენი კალათა ცარიელია 🛒</p>
+    <a href="{{ url_for('index') }}" class="bg-black hover:bg-gray-800 text-white font-bold py-3 px-8 rounded-2xl transition">პროდუქციის დათვალიერება</a>
+</div>
+{% endif %}
+{% endblock %}

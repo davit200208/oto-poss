@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{{ url_for('index') }}" class="text-sm font-semibold text-gray-500 hover:text-black transition flex items-center gap-2">
+        ← კატალოგში დაბრუნება
+    </a>
+</div>
+
+<div class="bg-white rounded-3xl p-6 lg:p-12 shadow-sm border border-gray-100">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        
+        <div class="aspect-square bg-gray-50 rounded-2xl flex items-center justify-center overflow-hidden border border-gray-100">
+            <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}" alt="{{ product.title }}" class="w-full h-full object-cover">
+        </div>
+
+        <div class="flex flex-col justify-between">
+            <div>
+                <h1 class="text-3xl font-black text-gray-950 tracking-tight mb-2">{{ product.title }}</h1>
+                <p class="text-2xl font-black text-gray-900 mb-6">{{ "%.2f"|format(product.price) }} ₾</p>
+                
+                <hr class="border-gray-100 mb-6">
+
+                <p class="text-gray-600 leading-relaxed mb-8">
+                    {{ product.description }}
+                </p>
+
+                <form action="{{ url_for('product_detail', product_id=product.id) }}" method="POST" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-900 tracking-wide uppercase mb-3">აირჩიე ზომა</label>
+                        <div class="flex flex-wrap gap-3">
+                            {% for size in product.sizes.split(',') %}
+                            <label class="cursor-pointer">
+                                <input type="radio" name="selected_size" value="{{ size.strip() }}" class="peer sr-only" {% if loop.first %}checked{% endif %}>
+                                <span class="px-5 py-3 border border-gray-200 rounded-xl font-bold text-sm block peer-checked:bg-black peer-checked:text-white peer-checked:border-black hover:border-gray-400 transition text-center min-w-[56px]">
+                                    {{ size.strip() }}
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="text-sm mt-4">
+                        {% if product.stock > 0 %}
+                            <span class="text-green-600 font-semibold">● მარაგშია (დარჩენილია {{ product.stock }} ცალი)</span>
+                        {% else %}
+                            <span class="text-red-500 font-semibold">❌ მარაგი ამოიწურა</span>
+                        {% endif %}
+                    </div>
+
+                    <hr class="border-gray-100 my-6">
+
+                    {% if product.stock > 0 %}
+                        <button type="submit" class="w-full bg-black hover:bg-gray-800 text-white font-bold py-4 px-8 rounded-2xl transition shadow-sm text-center block">
+                            🛒 კალათაში დამატება
+                        </button>
+                    {% else %}
+                        <button type="button" disabled class="w-full bg-gray-200 text-gray-400 font-bold py-4 px-8 rounded-2xl cursor-not-allowed text-center block">
+                            მარაგი ამოწურულია
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
